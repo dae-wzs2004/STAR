@@ -1,6 +1,6 @@
-// Place public media files in dist/assets and set their relative paths below.
-// Image example: { type: "image", src: "assets/teaser.webp", alt: "Describe the comparison" }
-// Video example: { type: "video", src: "assets/pai.mp4", poster: "assets/pai.webp", label: "PAI comparison" }
+// Public media files are located in the repository root.
+// Image example: { type: "image", src: "teaser.webp", alt: "Describe the comparison" }
+// Video example: { type: "video", src: "pai.mp4", poster: "pai.webp", label: "PAI comparison" }
 window.starProject = {
   authors: "",
   affiliations: "",
@@ -12,14 +12,14 @@ window.starProject = {
   media: {
     teaser: {
       type: "image",
-      src: "assets/teaser.png",
+      src: "teaser.png",
       width: 2048,
       height: 621,
       alt: "Original and additional cameras, Cosmos and STAR range errors on PAI and nuScenes, and quality versus compute on PAI.",
     },
     pipeline: {
       type: "image",
-      src: "assets/pipeline.png",
+      src: "pipeline.png",
       width: 2048,
       height: 1024,
       alt: "STAR pipeline from a frozen LiDAR generator through range proposal, camera evidence verification, risk-aware selection, and post-selection refinement.",

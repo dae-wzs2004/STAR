@@ -16,15 +16,15 @@
   <meta property="og:title" content="STAR: Seeing Through Any Rig for Camera-to-LiDAR Rectification">
   <meta property="og:description" content="Observation-guided LiDAR rectification with a frozen generator. Read the paper, explore results, and watch the demo.">
   <meta property="og:url" content="https://dae-wzs2004.github.io/STAR/">
-  <meta property="og:image" content="https://dae-wzs2004.github.io/STAR/assets/teaser.png">
+  <meta property="og:image" content="https://dae-wzs2004.github.io/STAR/teaser.png">
   <title>STAR | Seeing Through Any Rig for Camera-to-LiDAR Rectification</title>
   <link rel="canonical" href="https://dae-wzs2004.github.io/STAR/">
-  <link rel="icon" href="assets/star.svg" type="image/svg+xml">
+  <link rel="icon" href="star.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=20261203-arxiv">
-  <script src="content.js?v=20261203-arxiv" defer></script>
+  <script src="content.js?v=20261203-root-fix" defer></script>
   <script src="site.js?v=20261203-arxiv" defer></script>
   <script src="demo.js?v=20261123-clean" defer></script>
   <script src="charts.js?v=20261203-arxiv2" defer></script>
@@ -62,7 +62,7 @@
           </h1>
           <div class="identity">
             <!-- Official emblem from https://vi.tsinghua.edu.cn/gk/xxbz/xh/bzjbzsy.htm -->
-            <img class="university-emblem" src="assets/tsinghua-emblem.jpg" alt="Tsinghua University emblem" width="64" height="64">
+            <img class="university-emblem" src="tsinghua-emblem.jpg" alt="Tsinghua University emblem" width="64" height="64">
             <div>
               <p class="authors" id="authors">
                 <span>Zishen Wang</span>
@@ -403,16 +403,16 @@
         <div class="section-body">
           <figure class="demo-reel">
             <div class="media">
-              <video id="project-demo" controls playsinline preload="metadata" poster="assets/star-demo-v4-poster.jpg" width="1600" height="900" aria-label="STAR qualitative demo on PAI, KITTI-360 with LiDM, and nuScenes">
-                <source src="assets/star-demo-v4.mp4" type="video/mp4">
+              <video id="project-demo" controls playsinline preload="metadata" poster="star-demo-v4-poster.jpg" width="1600" height="900" aria-label="STAR qualitative demo on PAI, KITTI-360 with LiDM, and nuScenes">
+                <source src="star-demo-v4.mp4" type="video/mp4">
                 Your browser does not support video playback.
               </video>
             </div>
             <div class="demo-chapters" role="group" aria-label="Choose a demo video">
-              <button class="button button-small button-light" type="button" data-demo-src="assets/star-demo-v4.mp4" data-demo-label="Full video" aria-pressed="true">Full video</button>
-              <button class="button button-small button-light" type="button" data-demo-src="assets/star-demo-v4-pai.mp4" data-demo-label="PAI" aria-pressed="false">PAI</button>
-              <button class="button button-small button-light" type="button" data-demo-src="assets/star-demo-v4-kitti.mp4" data-demo-label="KITTI-360 + LiDM" aria-pressed="false">KITTI-360 + LiDM</button>
-              <button class="button button-small button-light" type="button" data-demo-src="assets/star-demo-v4-nuscenes.mp4" data-demo-label="nuScenes" aria-pressed="false">nuScenes</button>
+              <button class="button button-small button-light" type="button" data-demo-src="star-demo-v4.mp4" data-demo-label="Full video" aria-pressed="true">Full video</button>
+              <button class="button button-small button-light" type="button" data-demo-src="star-demo-v4-pai.mp4" data-demo-label="PAI" aria-pressed="false">PAI</button>
+              <button class="button button-small button-light" type="button" data-demo-src="star-demo-v4-kitti.mp4" data-demo-label="KITTI-360 + LiDM" aria-pressed="false">KITTI-360 + LiDM</button>
+              <button class="button button-small button-light" type="button" data-demo-src="star-demo-v4-nuscenes.mp4" data-demo-label="nuScenes" aria-pressed="false">nuScenes</button>
             </div>
             <p class="table-note" id="demo-status" role="status" hidden></p>
           </figure>
