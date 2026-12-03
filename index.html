@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf7fc">
+  <meta name="description" content="STAR uses calibrated camera observations to correct the range of generated LiDAR returns while keeping the generator frozen.">
+  <meta name="citation_title" content="STAR: Seeing Through Any Rig for Camera-to-LiDAR Rectification">
+  <meta name="citation_author" content="Wang, Zishen">
+  <meta name="citation_author" content="Huang, Runyi">
+  <meta name="citation_author" content="He, Lei">
+  <meta name="citation_date" content="2026/12/02">
+  <meta name="citation_arxiv_id" content="2612.03675">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.03675">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="STAR: Seeing Through Any Rig for Camera-to-LiDAR Rectification">
+  <meta property="og:description" content="Observation-guided LiDAR rectification with a frozen generator. Read the paper, explore results, and watch the demo.">
+  <meta property="og:url" content="https://dae-wzs2004.github.io/STAR/">
+  <meta property="og:image" content="https://dae-wzs2004.github.io/STAR/assets/teaser.png">
+  <title>STAR | Seeing Through Any Rig for Camera-to-LiDAR Rectification</title>
+  <link rel="canonical" href="https://dae-wzs2004.github.io/STAR/">
+  <link rel="icon" href="assets/star.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261203-arxiv">
+  <script src="content.js?v=20261203-arxiv" defer></script>
+  <script src="site.js?v=20261203-arxiv" defer></script>
+  <script src="demo.js?v=20261123-clean" defer></script>
+  <script src="charts.js?v=20261203-arxiv2" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="#overview" aria-label="STAR home">
+        <span class="star-mark" aria-hidden="true"></span>STAR
+      </a>
+      <nav aria-label="Page sections">
+        <a href="#overview" aria-current="location">Overview</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#ablation">Ablation</a>
+        <a href="#generalization">Generalization</a>
+        <a href="#demo">Demo</a>
+      </nav>
+      <div class="header-actions citation-link">
+        <a class="button button-small button-dark" href="https://arxiv.org/abs/2612.03675" target="_blank" rel="noopener noreferrer">Paper</a>
+        <a class="button button-small button-light" href="#citation">Citation</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="overview" aria-labelledby="project-title">
+      <div class="container">
+        <div class="hero-intro">
+          <a class="publication-badge" href="https://arxiv.org/abs/2612.03675" target="_blank" rel="noopener noreferrer" aria-label="STAR preprint, arXiv 2612.03675">arXiv <span aria-hidden="true">·</span> 2612.03675</a>
+          <h1 id="project-title">
+            <span class="title-line"><span class="title-accent">STAR</span><span class="title-colon">:</span> Seeing Through Any Rig</span>
+            <span class="subtitle">for Camera-to-LiDAR Rectification</span>
+          </h1>
+          <div class="identity">
+            <!-- Official emblem from https://vi.tsinghua.edu.cn/gk/xxbz/xh/bzjbzsy.htm -->
+            <img class="university-emblem" src="assets/tsinghua-emblem.jpg" alt="Tsinghua University emblem" width="64" height="64">
+            <div>
+              <p class="authors" id="authors">
+                <span>Zishen Wang</span>
+                <span>Runyi Huang</span>
+                <span>Lei He<sup>*</sup></span>
+              </p>
+              <p class="affiliations" id="affiliations" hidden></p>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <a class="button button-dark" data-resource="paper" href="https://arxiv.org/abs/2612.03675" target="_blank" rel="noopener noreferrer">Read paper</a>
+            <a class="button button-light" data-resource="pdf" href="https://arxiv.org/pdf/2612.03675" target="_blank" rel="noopener noreferrer">PDF</a>
+            <a class="button button-light" data-resource="html" href="https://arxiv.org/html/2612.03675v1" target="_blank" rel="noopener noreferrer">HTML</a>
+            <a class="button button-light" href="#demo">Watch demo</a>
+            <a class="button button-light" href="#results">View results</a>
+            <a class="button button-light" data-resource="code" hidden>Code</a>
+          </div>
+        </div>
+
+        <div class="highlights" aria-label="Research highlights">
+          <div class="highlight highlight-comparison" role="group" aria-label="Chamfer distance reduction">
+            <span class="highlight-label">CD reduction</span>
+            <div class="highlight-metrics">
+              <a href="#pai-results" data-result-link="pai" aria-label="PAI, 17.6 percent lower Chamfer distance">
+                <span class="highlight-dataset">PAI</span>
+                <strong>17.6<span>%</span></strong>
+              </a>
+              <a href="#nuscenes-results" data-result-link="nuscenes" aria-label="nuScenes after adaptation, 10.4 percent lower Chamfer distance" title="After adaptation to nuScenes">
+                <span class="highlight-dataset">nuScenes</span>
+                <strong>10.4<span>%</span></strong>
+              </a>
+            </div>
+          </div>
+          <a class="highlight" href="#method">
+            <span class="highlight-label">Lightweight</span>
+            <strong>6.37<span>M</span></strong>
+            <span class="highlight-detail">Trainable parameters</span>
+          </a>
+          <a class="highlight" href="#method">
+            <span class="highlight-label">Rectification</span>
+            <strong class="words">Frozen generator</strong>
+          </a>
+        </div>
+
+        <figure class="figure teaser">
+          <div class="media" data-media="teaser">
+            <div class="media-placeholder media-dark">
+              <span class="media-icon" aria-hidden="true"><span class="star-mark"></span></span>
+              <span class="media-label">Teaser figure</span>
+            </div>
+          </div>
+        </figure>
+
+        <div class="abstract">
+          <h2>Abstract</h2>
+          <p>A camera-conditioned LiDAR generator can produce a plausible road, vehicle, or building surface at the wrong range. STAR corrects generated scans using evidence from calibrated cameras and nearby frames, including views beyond those used by the generator. For each returning ray, STAR proposes alternative ranges, scores their support in the available images, and selects one range using a geometric risk penalty. The generator stays frozen during rectification, and the original return mask and ray directions are preserved.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-muted" id="method" aria-labelledby="method-title">
+      <div class="container">
+        <div class="section-heading">
+          <h2 id="method-title">Propose, verify, select</h2>
+        </div>
+
+        <div class="section-body">
+          <figure class="figure method-figure">
+            <div class="media" data-media="pipeline">
+              <div class="media-placeholder media-light">
+                <span class="media-label">Pipeline figure</span>
+              </div>
+            </div>
+          </figure>
+          <ol class="pipeline" aria-label="STAR pipeline stages">
+            <li>
+              <span class="stage-number" aria-hidden="true">01</span>
+              <h3>Multi-Source Range Proposer</h3>
+              <p>Four ranges per ray from generation, resampling, residual refinement, and image depth.</p>
+            </li>
+            <li>
+              <span class="stage-number" aria-hidden="true">02</span>
+              <h3>Camera-Adaptive Evidence Verifier</h3>
+              <p>Independent scores from calibrated camera observations, temporal evidence, and local context.</p>
+            </li>
+            <li>
+              <span class="stage-number" aria-hidden="true">03</span>
+              <h3>Risk-Aware Range Selector</h3>
+              <p>Discrete range selection with a local geometric risk penalty.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="results" aria-labelledby="results-title">
+      <div class="container">
+        <div class="section-heading">
+          <h2 id="results-title">Range correction on two camera rigs</h2>
+        </div>
+
+        <div class="section-body">
+          <div class="results-tabs" data-tabset>
+            <div class="tabs" role="tablist" aria-label="Evaluation dataset" hidden>
+              <button id="tab-pai" type="button" role="tab" aria-selected="true" aria-controls="pai-results">PAI</button>
+              <button id="tab-pai500" type="button" role="tab" aria-selected="false" aria-controls="pai500-results" tabindex="-1">PAI-500</button>
+              <button id="tab-nuscenes" type="button" role="tab" aria-selected="false" aria-controls="nuscenes-results" tabindex="-1">nuScenes</button>
+            </div>
+            <section class="results-panel" id="pai-results" role="tabpanel" aria-labelledby="tab-pai" tabindex="0">
+              <div class="results-summary">
+                <h3>PAI</h3>
+                <p>80 frames · 40 clips · three-run averages</p>
+              </div>
+              <div class="table-scroll">
+                <table class="wide-table" aria-label="PAI evaluation results">
+                  <thead><tr><th scope="col">Method</th><th scope="col">Scans</th><th scope="col">CD (m) ↓</th><th scope="col">F1 (%) ↑</th><th scope="col">Recall (%) ↑</th><th scope="col">RMSE (m) ↓</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Cosmos (10-step)</th><td>1</td><td>0.897</td><td>75.60</td><td>35.58</td><td>9.74</td></tr>
+                    <tr><th scope="row">Cosmos (35-step)</th><td>1</td><td>0.943</td><td>74.94</td><td>37.02</td><td>9.69</td></tr>
+                    <tr><th scope="row">2-sample mean</th><td>2</td><td>0.826</td><td>77.93</td><td>37.89</td><td>8.67</td></tr>
+                    <tr><th scope="row">4-sample median</th><td>4</td><td>0.779</td><td>79.90</td><td>40.48</td><td>7.98</td></tr>
+                    <tr><th scope="row">L3DR</th><td>1</td><td>0.907</td><td>75.29</td><td>35.08</td><td>9.71</td></tr>
+                    <tr><th scope="row">L3DR + 2nd sample</th><td>2</td><td>0.873</td><td>76.68</td><td>36.88</td><td>9.58</td></tr>
+                    <tr><th scope="row">ScoreDenoise</th><td>1</td><td>0.926</td><td>74.89</td><td>35.29</td><td>9.73</td></tr>
+                    <tr><th scope="row">DA3 + R</th><td>1</td><td>0.900</td><td>75.35</td><td>35.41</td><td>9.93</td></tr>
+                    <tr><th scope="row">MVS + R</th><td>1</td><td>0.846</td><td>77.47</td><td>37.84</td><td>9.61</td></tr>
+                    <tr><th scope="row">Range regression</th><td>2</td><td>0.816</td><td>78.72</td><td>37.32</td><td>7.76</td></tr>
+                    <tr class="our-row"><th scope="row">STAR</th><td>2</td><td>0.739</td><td>80.71</td><td>41.09</td><td>8.93</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="results-panel" id="pai500-results" role="tabpanel" aria-labelledby="tab-pai500" tabindex="0">
+              <div class="results-summary">
+                <h3>PAI-500</h3>
+                <p>500 frames · CD reduction 15.5%</p>
+              </div>
+              <div class="table-scroll"><table class="wide-table" aria-label="PAI-500 evaluation results">
+                  <thead><tr><th scope="col">Method</th><th scope="col">Scans</th><th scope="col">CD (m) ↓</th><th scope="col">F1 (%) ↑</th><th scope="col">Recall (%) ↑</th><th scope="col">RMSE (m) ↓</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Cosmos (10-step)</th><td>1</td><td>0.992</td><td>73.23</td><td>34.56</td><td>10.31</td></tr>
+                    <tr><th scope="row">Cosmos (35-step)</th><td>1</td><td>1.042</td><td>72.57</td><td>36.35</td><td>10.93</td></tr>
+                    <tr><th scope="row">2-sample mean</th><td>2</td><td>0.924</td><td>75.49</td><td>36.40</td><td>9.32</td></tr>
+                    <tr><th scope="row">4-sample median</th><td>4</td><td>0.882</td><td>77.12</td><td>38.82</td><td>8.75</td></tr>
+                    <tr><th scope="row">L3DR</th><td>1</td><td>0.998</td><td>72.99</td><td>34.38</td><td>10.27</td></tr>
+                    <tr><th scope="row">L3DR + 2nd sample</th><td>2</td><td>0.956</td><td>74.67</td><td>36.61</td><td>10.11</td></tr>
+                    <tr><th scope="row">ScoreDenoise</th><td>1</td><td>1.030</td><td>72.35</td><td>34.02</td><td>10.31</td></tr>
+                    <tr><th scope="row">DA3 + R</th><td>1</td><td>1.012</td><td>72.56</td><td>33.48</td><td>10.79</td></tr>
+                    <tr><th scope="row">MVS + R</th><td>1</td><td>0.941</td><td>75.21</td><td>36.80</td><td>10.20</td></tr>
+                    <tr><th scope="row">Range regression</th><td>2</td><td>0.912</td><td>76.74</td><td>36.83</td><td>8.46</td></tr>
+                    <tr class="our-row"><th scope="row">STAR</th><td>2</td><td>0.838</td><td>77.71</td><td>39.26</td><td>9.81</td></tr>
+                  </tbody>
+                </table></div>
+            </section>
+            <section class="results-panel" id="nuscenes-results" role="tabpanel" aria-labelledby="tab-nuscenes" tabindex="0">
+              <div class="results-summary">
+                <h3>nuScenes</h3>
+                <p>238 frames · 119 held-out scenes · after adaptation</p>
+              </div>
+              <div class="table-scroll">
+                <table aria-label="nuScenes evaluation results">
+                  <thead><tr><th scope="col">Method</th><th scope="col">CD (m) ↓</th><th scope="col">F1 (%) ↑</th><th scope="col">Recall (%) ↑</th><th scope="col">RMSE (m) ↓</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Unrectified generation</th><td>1.455</td><td>62.44</td><td>36.29</td><td>9.44</td></tr>
+                    <tr class="our-row"><th scope="row">STAR</th><td>1.304</td><td>67.47</td><td>39.26</td><td>8.42</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+          <div class="experiment-card compute-card">
+            <h3>Quality versus generation cost</h3>
+            <figure class="chart-figure">
+              <div class="interactive-chart" data-chart="efficiency"><p>STAR: 2.50× total per-frame time, compared with 4.00× for four-sample aggregation.</p></div>
+              <figcaption>PAI-500 · generation and rectification included · <a href="https://arxiv.org/html/2612.03675v1#A7.T21" target="_blank" rel="noopener noreferrer">Computational cost</a></figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="section section-muted" id="ablation" aria-labelledby="ablation-title">
+      <div class="container">
+        <div class="section-heading">
+          <h2 id="ablation-title">Ablation</h2>
+        </div>
+        <div class="section-body">
+          <div class="experiment-card">
+            <figure class="chart-figure">
+              <div class="interactive-chart" data-chart="ablation"><p class="table-note">Removing temporal evidence reduces recall by 4.10 percentage points. Replacing learned scoring with a fixed rule reduces recall by 5.32 points.</p></div>
+              <figcaption>Relative to full STAR · first three variants retrained · fixed rule evaluated at inference</figcaption>
+            </figure>
+            <p class="experiment-insight">Without risk penalty · Fly +2.29 pp · RMSE −0.28 m</p>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section generalization" id="generalization" aria-labelledby="generalization-title">
+      <div class="container">
+        <div class="section-heading">
+          <h2 id="generalization-title">Generalization</h2>
+        </div>
+
+        <div class="section-body">
+          <div class="results-tabs" data-tabset>
+            <div class="tabs" role="tablist" aria-label="Generalization setting" hidden>
+              <button id="tab-generators" type="button" role="tab" aria-selected="true" aria-controls="generator-results">Across generators</button>
+              <button id="tab-lighting" type="button" role="tab" aria-selected="false" aria-controls="lighting-results" tabindex="-1">Day &amp; night</button>
+              <button id="tab-regions" type="button" role="tab" aria-selected="false" aria-controls="region-results" tabindex="-1">Across regions</button>
+              <button id="tab-cameras" type="button" role="tab" aria-selected="false" aria-controls="camera-results" tabindex="-1">Camera configurations</button>
+              <button id="tab-sampling" type="button" role="tab" aria-selected="false" aria-controls="sampling-results" tabindex="-1">Sampling budgets</button>
+            </div>
+
+            <section class="results-panel" id="generator-results" role="tabpanel" aria-labelledby="tab-generators" tabindex="0">
+              <div class="results-summary">
+                <h3>Across generators</h3>
+                <p>T2LDM++ retrained · LiDM with photometric CAE verification</p>
+              </div>
+              <div class="table-scroll">
+                <table aria-label="Cross-generator evaluation results">
+                  <thead><tr><th scope="col">Generator / method</th><th scope="col">CD (m) ↓</th><th scope="col">F1 (%) ↑</th><th scope="col">Recall (%) ↑</th><th scope="col">RMSE (m) ↓</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">T2LDM++</th><td>0.436</td><td>89.43</td><td>64.40</td><td>2.31</td></tr>
+                    <tr class="our-row"><th scope="row">+ STAR</th><td>0.409</td><td>90.87</td><td>64.68</td><td>2.17</td></tr>
+                  </tbody>
+                  <tbody>
+                    <tr><th scope="row">LiDM · Camera FoV</th><td>0.603</td><td>83.86</td><td>55.46</td><td>5.19</td></tr>
+                    <tr class="our-row"><th scope="row">+ CAE Verifier</th><td>0.489</td><td>87.05</td><td>60.40</td><td>5.02</td></tr>
+                  </tbody>
+                  <tbody>
+                    <tr><th scope="row">LiDM · Full scan</th><td>0.709</td><td>82.52</td><td>50.27</td><td>5.51</td></tr>
+                    <tr class="our-row"><th scope="row">+ CAE Verifier</th><td>0.682</td><td>83.19</td><td>51.34</td><td>5.47</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="table-note">T2LDM++ recall gain is not statistically significant.</p>
+            </section>
+
+            <section class="results-panel" id="lighting-results" role="tabpanel" aria-labelledby="tab-lighting" tabindex="0">
+              <div class="results-summary">
+                <h3>Day &amp; night</h3>
+                <p>Fixed PAI-trained weights</p>
+              </div>
+              <div class="table-scroll">
+                <table aria-label="Daytime and nighttime evaluation results">
+                  <thead><tr><th scope="col">Lighting / method</th><th scope="col">CD (m) ↓</th><th scope="col">F1 (%) ↑</th><th scope="col">Recall (%) ↑</th><th scope="col">RMSE (m) ↓</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Day</th><td>0.889</td><td>75.57</td><td>34.87</td><td>9.87</td></tr>
+                    <tr class="our-row"><th scope="row">+ STAR</th><td>0.755</td><td>80.57</td><td>40.86</td><td>9.34</td></tr>
+                  </tbody>
+                  <tbody>
+                    <tr><th scope="row">Night</th><td>0.928</td><td>73.95</td><td>34.50</td><td>10.42</td></tr>
+                    <tr class="our-row"><th scope="row">+ STAR</th><td>0.772</td><td>79.10</td><td>40.05</td><td>10.03</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="results-panel" id="region-results" role="tabpanel" aria-labelledby="tab-regions" tabindex="0">
+              <div class="results-summary">
+                <h3>Across regions</h3>
+                <p>Fixed PAI-trained weights</p>
+              </div>
+              <div class="table-scroll">
+                <table aria-label="Cross-region evaluation results">
+                  <thead><tr><th scope="col">Region / method</th><th scope="col">CD (m) ↓</th><th scope="col">F1 (%) ↑</th><th scope="col">Recall (%) ↑</th><th scope="col">RMSE (m) ↓</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Germany</th><td>0.919</td><td>74.41</td><td>32.02</td><td>10.39</td></tr>
+                    <tr class="our-row"><th scope="row">+ STAR</th><td>0.772</td><td>79.35</td><td>37.39</td><td>9.85</td></tr>
+                  </tbody>
+                  <tbody>
+                    <tr><th scope="row">Spain</th><td>0.886</td><td>75.41</td><td>35.65</td><td>9.29</td></tr>
+                    <tr class="our-row"><th scope="row">+ STAR</th><td>0.747</td><td>79.70</td><td>40.47</td><td>8.75</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="results-panel" id="camera-results" role="tabpanel" aria-labelledby="tab-cameras" tabindex="0">
+              <div class="results-summary">
+                <h3>Camera configurations</h3>
+                <p>Single six-camera model · fixed weights</p>
+              </div>
+              <figure class="chart-figure">
+                <div class="interactive-chart" data-chart="cameras"><p class="table-note">Full metrics are available in the table below.</p></div>
+                <figcaption>Original three cameras + auxiliary views · c3 cross-left · c4 cross-right · c5 rear-tele</figcaption>
+              </figure>
+              <details class="experiment-details">
+                <summary>View all camera configurations</summary>
+                <div class="table-scroll">
+                  <table class="wide-table" aria-label="Camera subset evaluation with fixed rectifier weights">
+                    <thead><tr><th scope="col">Cameras</th><th scope="col">Auxiliary views</th><th scope="col">CD (m) ↓</th><th scope="col">F1 (%) ↑</th><th scope="col">Recall (%) ↑</th><th scope="col">RMSE (m) ↓</th></tr></thead>
+                    <tbody>
+<tr><th scope="row">Unrectified</th><td>—</td><td>0.897</td><td>75.60</td><td>35.58</td><td>9.74</td></tr>
+<tr><th scope="row">3 cameras</th><td>None</td><td>0.781</td><td>79.15</td><td>39.46</td><td>9.30</td></tr>
+<tr><th scope="row">4 cameras</th><td>c3</td><td>0.765</td><td>79.81</td><td>40.27</td><td>9.20</td></tr>
+<tr><th scope="row">4 cameras</th><td>c4</td><td>0.766</td><td>79.67</td><td>40.25</td><td>9.18</td></tr>
+<tr><th scope="row">4 cameras</th><td>c5</td><td>0.780</td><td>79.19</td><td>39.53</td><td>9.30</td></tr>
+<tr><th scope="row">5 cameras</th><td>c3, c4</td><td>0.748</td><td>80.44</td><td>41.09</td><td>9.08</td></tr>
+<tr><th scope="row">5 cameras</th><td>c3, c5</td><td>0.764</td><td>79.84</td><td>40.34</td><td>9.19</td></tr>
+<tr><th scope="row">5 cameras</th><td>c4, c5</td><td>0.766</td><td>79.71</td><td>40.32</td><td>9.17</td></tr>
+<tr class="our-row"><th scope="row">6 cameras</th><td>c3, c4, c5</td><td>0.747</td><td>80.47</td><td>41.17</td><td>9.06</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            </section>
+
+            <section class="results-panel" id="sampling-results" role="tabpanel" aria-labelledby="tab-sampling" tabindex="0">
+              <div class="results-summary">
+                <h3>Sampling budgets</h3>
+                <p>Fixed PAI-trained weights</p>
+              </div>
+              <figure class="chart-figure">
+                <div class="interactive-chart" data-chart="sampling"><p class="table-note">Full metrics are available in the table below.</p></div>
+              </figure>
+<div class="table-scroll"><table aria-label="Transfer to 35-step Cosmos scans"><thead><tr><th scope="col">Method</th><th scope="col">CD (m) ↓</th><th scope="col">F1 (%) ↑</th><th scope="col">Recall (%) ↑</th><th scope="col">RMSE (m) ↓</th></tr></thead><tbody><tr><th scope="row">Cosmos (35-step)</th><td>0.943</td><td>74.94</td><td>37.02</td><td>9.69</td></tr>
+<tr class="our-row"><th scope="row">+ STAR</th><td>0.753</td><td>80.63</td><td>41.96</td><td>8.85</td></tr>
+</tbody></table></div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-muted" id="demo" aria-labelledby="demo-title">
+      <div class="container">
+        <div class="section-heading">
+          <h2 id="demo-title">Before and after rectification</h2>
+          <a class="paper-section-link" href="https://arxiv.org/html/2612.03675v1#S10" target="_blank" rel="noopener noreferrer">Paper figures</a>
+        </div>
+
+        <div class="section-body">
+          <figure class="demo-reel">
+            <div class="media">
+              <video id="project-demo" controls playsinline preload="metadata" poster="assets/star-demo-v4-poster.jpg" width="1600" height="900" aria-label="STAR qualitative demo on PAI, KITTI-360 with LiDM, and nuScenes">
+                <source src="assets/star-demo-v4.mp4" type="video/mp4">
+                Your browser does not support video playback.
+              </video>
+            </div>
+            <div class="demo-chapters" role="group" aria-label="Choose a demo video">
+              <button class="button button-small button-light" type="button" data-demo-src="assets/star-demo-v4.mp4" data-demo-label="Full video" aria-pressed="true">Full video</button>
+              <button class="button button-small button-light" type="button" data-demo-src="assets/star-demo-v4-pai.mp4" data-demo-label="PAI" aria-pressed="false">PAI</button>
+              <button class="button button-small button-light" type="button" data-demo-src="assets/star-demo-v4-kitti.mp4" data-demo-label="KITTI-360 + LiDM" aria-pressed="false">KITTI-360 + LiDM</button>
+              <button class="button button-small button-light" type="button" data-demo-src="assets/star-demo-v4-nuscenes.mp4" data-demo-label="nuScenes" aria-pressed="false">nuScenes</button>
+            </div>
+            <p class="table-note" id="demo-status" role="status" hidden></p>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section citation" id="citation" aria-labelledby="citation-title">
+      <div class="container">
+        <div class="section-heading">
+          <h2 id="citation-title">Citation</h2>
+        </div>
+
+        <div class="section-body">
+          <div class="citation-card">
+            <p class="citation-title">STAR: Seeing Through Any Rig for Camera-to-LiDAR Rectification</p>
+            <p class="citation-note" id="citation-note"><a href="https://arxiv.org/abs/2612.03675" target="_blank" rel="noopener noreferrer">arXiv:2612.03675</a> · 2026</p>
+            <div id="bibtex-area">
+              <pre><code id="bibtex-code">@misc{wang2026starseeingrigcameratolidar,
+      title={STAR: Seeing Through Any Rig for Camera-to-LiDAR Rectification},
+      author={Zishen Wang and Runyi Huang and Lei He},
+      year={2026},
+      eprint={2612.03675},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2612.03675},
+}</code></pre>
+              <button class="button button-small button-light" id="copy-bibtex" type="button">Copy BibTeX</button>
+              <span id="copy-status" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <a class="brand" href="#overview"><span class="star-mark" aria-hidden="true"></span>STAR</a>
+      <a class="back-top" href="#overview">Back to top</a>
+    </div>
+  </footer>
+</body>
+</html>
